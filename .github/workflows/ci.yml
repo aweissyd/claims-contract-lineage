@@ -1,0 +1,37 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: uv venv -p 3.12 .venv && uv pip install -p .venv/bin/python -e ".[dev]"
+      - run: .venv/bin/ruff check src tests dags
+      - run: .venv/bin/python -m pytest -m "not e2e"
+      - name: end to end through the DAG's CLI stages
+        run: .venv/bin/python -m pytest -m e2e
+
+  incident-gate:
+    # a model or detector change that stops catching a known incident, or starts paging on clean
+    # data, must fail review rather than surface in production
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: uv venv -p 3.12 .venv && uv pip install -p .venv/bin/python -e .
+      - run: .venv/bin/claimwatch bench --out bench.json
+      - run: |
+          .venv/bin/python - <<'PY'
+          import json
+          s = json.load(open("bench.json"))["summary"]
+          assert s["caught_by_either"] == s["incidents"], s
+          assert s["false_alarms_per_1000_series_days"] <= 1.0, s
+          top3, n = map(int, s["rca_column_lineage"]["top3"].split("/"))
+          assert top3 == n, s["rca_column_lineage"]
+          print("incident gate ok", s)
+          PY
