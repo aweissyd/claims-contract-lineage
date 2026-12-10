@@ -1,0 +1,27 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        args: [--fix]
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        exclude: '\.x12$'
+  - repo: local
+    hooks:
+      - id: dbt-parse
+        name: dbt parse (models + sources compile)
+        entry: bash -c 'cd dbt && CLAIMWATCH_DB=/tmp/claimwatch-precommit.duckdb ../.venv/bin/dbt parse --profiles-dir . --quiet'
+        language: system
+        files: ^dbt/
+        pass_filenames: false
+      - id: contracts-load
+        name: contracts parse
+        entry: .venv/bin/python -c "import yaml,sys; yaml.safe_load(open('contracts/bronze.yml'))"
+        language: system
+        files: ^contracts/
+        pass_filenames: false
