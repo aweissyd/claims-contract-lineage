@@ -1,0 +1,426 @@
+{
+  "summary": {
+    "incidents": 8,
+    "caught_by_contract": 5,
+    "caught_by_metric": 6,
+    "caught_by_either": 8,
+    "clean_run_false_alarms": 1,
+    "clean_run_series_days": 3300,
+    "false_alarms_per_1000_series_days": 0.3,
+    "metric_detect_delay_days_median": 0.5,
+    "rca_column_lineage": {
+      "top1": "6/6",
+      "top3": "6/6",
+      "missed": 0
+    },
+    "rca_table_lineage": {
+      "top1": "3/6",
+      "top3": "5/6",
+      "missed": 0
+    },
+    "rca_drift_only": {
+      "top1": "3/6",
+      "top3": "5/6",
+      "missed": 0
+    },
+    "rca_lineage_only": {
+      "top1": "2/6",
+      "top3": "3/6",
+      "missed": 0
+    }
+  },
+  "incidents": [
+    {
+      "incident": "carc_remap",
+      "description": "PY2 remaps missing-information denials from CARC 16 to CARC 252 (a valid code)",
+      "root": "remit_adjustments.carc",
+      "window": [
+        48,
+        56
+      ],
+      "contract": null,
+      "metric_anomalies": 14,
+      "metric_first_day": 49,
+      "metric_detect_delay_days": 1,
+      "metrics_breached": [
+        "mart_payer_rolling7.missing_info_share_7d[PY2]",
+        "mart_payer_rolling7.unmapped_denial_share_7d[PY2]"
+      ],
+      "root_rank_at_first_detection": {
+        "column_lineage": 1,
+        "table_lineage": 7,
+        "drift_only": 7,
+        "lineage_only": 5
+      },
+      "top3_at_first_detection": [
+        [
+          "bronze_remit_adjustments",
+          "carc",
+          1.58
+        ],
+        [
+          "bronze_remit_adjustments",
+          "group_code",
+          0.3
+        ],
+        [
+          "bronze_claim_lines",
+          "claim_id",
+          0.0
+        ]
+      ],
+      "timings": {
+        "ingest_s": 14.3,
+        "dbt_build_s": 8.68,
+        "profile_detect_s": 28.34,
+        "rca_s": 1.43
+      }
+    },
+    {
+      "incident": "icd_dots",
+      "description": "clearinghouse CH2 starts sending ICD-10 codes with the decimal point",
+      "root": "claim_diagnoses.icd10",
+      "window": [
+        52,
+        57
+      ],
+      "contract": {
+        "first_day": 52,
+        "detect_delay_days": 0,
+        "severity": [
+          "warn"
+        ],
+        "rules": [
+          "pattern"
+        ],
+        "rows": 1853
+      },
+      "metric_anomalies": 17,
+      "metric_first_day": 52,
+      "metric_detect_delay_days": 0,
+      "metrics_breached": [
+        "mart_claims_daily.chronic_share[PY1]",
+        "mart_claims_daily.chronic_share[PY2]",
+        "mart_claims_daily.chronic_share[PY3]",
+        "mart_claims_daily.chronic_share[PY4]",
+        "mart_claims_daily.chronic_share[PY5]"
+      ],
+      "root_rank_at_first_detection": {
+        "column_lineage": 1,
+        "table_lineage": 1,
+        "drift_only": 1,
+        "lineage_only": 2
+      },
+      "top3_at_first_detection": [
+        [
+          "bronze_claim_diagnoses",
+          "icd10",
+          73.28
+        ],
+        [
+          "bronze_claims",
+          "payer_id",
+          0.58
+        ],
+        [
+          "bronze_claims",
+          "billing_npi",
+          0.09
+        ]
+      ],
+      "timings": {
+        "ingest_s": 14.9,
+        "dbt_build_s": 9.35,
+        "profile_detect_s": 27.16,
+        "rca_s": 1.17
+      }
+    },
+    {
+      "incident": "cents",
+      "description": "PY3's new 835 engine reports CLP04 paid amount in cents",
+      "root": "remits.paid_amount",
+      "window": [
+        55,
+        61
+      ],
+      "contract": {
+        "first_day": 55,
+        "detect_delay_days": 0,
+        "severity": [
+          "warn"
+        ],
+        "rules": [
+          "paid_not_above_charge"
+        ],
+        "rows": 470
+      },
+      "metric_anomalies": 15,
+      "metric_first_day": 56,
+      "metric_detect_delay_days": 1,
+      "metrics_breached": [
+        "mart_payer_daily.avg_paid[PY3]",
+        "mart_payer_daily.paid_to_charge[PY3]",
+        "mart_payer_daily.total_paid[PY3]"
+      ],
+      "root_rank_at_first_detection": {
+        "column_lineage": 1,
+        "table_lineage": 1,
+        "drift_only": 1,
+        "lineage_only": 1
+      },
+      "top3_at_first_detection": [
+        [
+          "bronze_remits",
+          "paid_amount",
+          86.21
+        ],
+        [
+          "bronze_remits",
+          "charge_amount",
+          1.47
+        ],
+        [
+          "bronze_remit_adjustments",
+          "carc",
+          1.28
+        ]
+      ],
+      "timings": {
+        "ingest_s": 14.33,
+        "dbt_build_s": 9.17,
+        "profile_detect_s": 27.08,
+        "rca_s": 3.81
+      }
+    },
+    {
+      "incident": "status_code",
+      "description": "PY4 sends CLP02 = 19 (processed as primary, forwarded) instead of 1",
+      "root": "remits.status_code",
+      "window": [
+        60,
+        66
+      ],
+      "contract": null,
+      "metric_anomalies": 8,
+      "metric_first_day": 60,
+      "metric_detect_delay_days": 0,
+      "metrics_breached": [
+        "mart_payer_daily.paid_rate[PY4]"
+      ],
+      "root_rank_at_first_detection": {
+        "column_lineage": 1,
+        "table_lineage": 3,
+        "drift_only": 3,
+        "lineage_only": 1
+      },
+      "top3_at_first_detection": [
+        [
+          "bronze_remits",
+          "status_code",
+          68.97
+        ],
+        [
+          "bronze_remit_adjustments",
+          "carc",
+          1.8
+        ],
+        [
+          "bronze_remit_adjustments",
+          "group_code",
+          0.2
+        ]
+      ],
+      "timings": {
+        "ingest_s": 14.65,
+        "dbt_build_s": 9.49,
+        "profile_detect_s": 25.8,
+        "rca_s": 1.59
+      }
+    },
+    {
+      "incident": "duplicate_835",
+      "description": "PY1 re-sends the day-34 835 (same TRN trace number)",
+      "root": "remits.trace_number",
+      "window": [
+        64,
+        64
+      ],
+      "contract": {
+        "first_day": 64,
+        "detect_delay_days": 0,
+        "severity": [
+          "block"
+        ],
+        "rules": [
+          "unique_key"
+        ],
+        "rows": 100
+      },
+      "metric_anomalies": 0,
+      "timings": {
+        "ingest_s": 13.17,
+        "dbt_build_s": 8.28,
+        "profile_detect_s": 27.7,
+        "rca_s": 0.66
+      }
+    },
+    {
+      "incident": "npi_truncation",
+      "description": "clearinghouse CH1 mapping change drops the last digit of the billing NPI",
+      "root": "claims.billing_npi",
+      "window": [
+        68,
+        74
+      ],
+      "contract": {
+        "first_day": 68,
+        "detect_delay_days": 0,
+        "severity": [
+          "block"
+        ],
+        "rules": [
+          "pattern"
+        ],
+        "rows": 1196
+      },
+      "metric_anomalies": 8,
+      "metric_first_day": 70,
+      "metric_detect_delay_days": 2,
+      "metrics_breached": [
+        "mart_claims_daily.claim_volume[PY2]",
+        "mart_claims_daily.claim_volume[PY4]",
+        "mart_specialty_daily.claim_volume[cardiology]",
+        "mart_specialty_daily.claim_volume[internal_medicine]"
+      ],
+      "root_rank_at_first_detection": {
+        "column_lineage": 1,
+        "table_lineage": 1,
+        "drift_only": 1,
+        "lineage_only": 4
+      },
+      "top3_at_first_detection": [
+        [
+          "bronze_claims",
+          "billing_npi",
+          73.28
+        ],
+        [
+          "bronze_claim_diagnoses",
+          "icd10",
+          0.74
+        ],
+        [
+          "bronze_claim_diagnoses",
+          "claim_id",
+          0.0
+        ]
+      ],
+      "timings": {
+        "ingest_s": 13.93,
+        "dbt_build_s": 9.54,
+        "profile_detect_s": 26.82,
+        "rca_s": 1.12
+      }
+    },
+    {
+      "incident": "payer_id_remap",
+      "description": "PY5 switches its payer identifier to 'PY05' in 835 N1*PR",
+      "root": "remits.payer_id",
+      "window": [
+        71,
+        77
+      ],
+      "contract": null,
+      "metric_anomalies": 10,
+      "metric_first_day": 71,
+      "metric_detect_delay_days": 0,
+      "metrics_breached": [
+        "mart_payer_daily.denial_rate[PY5]",
+        "mart_payer_daily.remit_count[PY5]"
+      ],
+      "root_rank_at_first_detection": {
+        "column_lineage": 1,
+        "table_lineage": 3,
+        "drift_only": 3,
+        "lineage_only": 7
+      },
+      "top3_at_first_detection": [
+        [
+          "bronze_remits",
+          "payer_id",
+          58.62
+        ],
+        [
+          "bronze_remit_adjustments",
+          "carc",
+          1.42
+        ],
+        [
+          "bronze_remit_adjustments",
+          "group_code",
+          0.17
+        ]
+      ],
+      "timings": {
+        "ingest_s": 13.98,
+        "dbt_build_s": 9.01,
+        "profile_detect_s": 26.8,
+        "rca_s": 3.04
+      }
+    },
+    {
+      "incident": "date_format",
+      "description": "CH2 sends DTP*472 as an RD8 range instead of a D8 date",
+      "root": "claim_lines.service_date",
+      "window": [
+        76,
+        81
+      ],
+      "contract": {
+        "first_day": 76,
+        "detect_delay_days": 0,
+        "severity": [
+          "warn"
+        ],
+        "rules": [
+          "required"
+        ],
+        "rows": 2163
+      },
+      "metric_anomalies": 0,
+      "timings": {
+        "ingest_s": 13.93,
+        "dbt_build_s": 9.36,
+        "profile_detect_s": 28.86,
+        "rca_s": 0.7
+      }
+    }
+  ],
+  "clean_run": {
+    "anomalies": [
+      {
+        "mart": "mart_specialty_daily",
+        "metric": "claim_volume",
+        "dim": "pediatrics",
+        "day": 31,
+        "value": 78.0,
+        "baseline": 48.0,
+        "z": 6.7
+      }
+    ],
+    "timings": {
+      "ingest_s": 13.88,
+      "dbt_build_s": 9.56,
+      "profile_detect_s": 27.42,
+      "rca_s": 0.95
+    },
+    "rows_loaded": {
+      "claims": 30470,
+      "claim_lines": 61069,
+      "claim_diagnoses": 61097,
+      "remits": 25930,
+      "remit_adjustments": 41730
+    }
+  },
+  "bench_seconds": 470.2
+}
