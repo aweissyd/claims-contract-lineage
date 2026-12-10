@@ -1,0 +1,18 @@
+version: 2
+sources:
+  - name: bronze
+    schema: main
+    description: Contract-checked X12 rows (quarantined rows never land here).
+    tables:
+      - {name: bronze_claims}
+      - {name: bronze_claim_lines}
+      - {name: bronze_claim_diagnoses}
+      - {name: bronze_remits}
+      - {name: bronze_remit_adjustments}
+  - name: ref
+    schema: main
+    tables:
+      - {name: ref_providers}
+      - {name: ref_payers}
+      - {name: ref_carc}
+      - {name: ref_dx}
